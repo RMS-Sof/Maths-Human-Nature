@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H(x) — Human Nature as a Function</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#fcfbf7;         /* Elegant paper/ivory background */
+  --surface:#f4f1ea;    /* Contrast structural surface */
+  --card:#ffffff;       /* Clean crisp white for container matrices */
+  --border:#e6e3da;     /* Subtle layout grid rule */
+  --border2:#b8b4a6;    /* Distinct interactive boundary on hover */
+  --gold:#8a6d28;       /* Deep historical ochre/gold */
+  --gold2:#66501a;      /* Muted bronze gold for specialized tags */
+  --gold3:#b08d3b;      /* Primary mathematical accent color */
+  --cream:#1c1b18;      /* Deep ink charcoal for foundational text */
+  --muted:#57554e;      /* Legible graphite for functional descriptions */
+  --dim:#8c897f;        /* Controlled low-contrast tone for examples */
+  --purple:#5c3fa1;     /* Academic deep violet */
+  --teal:#1b6b5f;       /* Deep structural teal */
+  --coral:#a84332;      /* Earthy warm terracotta/coral */
+  --blue:#265487;       /* Oxford mathematical blue */
+  --green:#2d663b;      /* Balanced programmatic green */
+}
+
+html,body{height:100%;background:var(--bg);color:var(--cream);overflow:hidden;
+  font-family:'Inter',system-ui,sans-serif}
+
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--border) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:48px 48px;opacity:.55;
+}
+
+.pres{height:100vh;display:flex;flex-direction:column}
+
+.prog{height:2px;background:var(--border);flex-shrink:0}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold3));
+  transition:width .5s cubic-bezier(.4,0,.2,1);width:20%}
+
+.slides{flex:1;position:relative;overflow:hidden}
+
+.slide{
+  position:absolute;inset:0;padding:2.8rem 5.5rem 2rem;
+  display:flex;flex-direction:column;overflow-y:auto;
+  opacity:0;transform:translateX(48px);
+  transition:opacity .45s ease,transform .45s ease;
+  pointer-events:none;
+}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all}
+
+.tag{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold2);margin-bottom:.9rem;
+}
+
+.eq{
+  font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:300;
+  color:var(--gold);line-height:1.2;margin-bottom:.45rem;
+  text-shadow:0 0 40px rgba(138,109,40,.06);
+}
+
+.stitle{
+  font-family:'Libre Baskerville',Georgia,serif;font-size:1.55rem;font-weight:400;
+  color:var(--cream);margin-bottom:.3rem;
+}
+
+.ssub{
+  font-family:'Libre Baskerville',Georgia,serif;font-style:italic;
+  font-size:.9rem;color:var(--muted);margin-bottom:1.8rem;line-height:1.6;
+}
+
+.divider{width:64px;height:1px;background:var(--gold2);margin-bottom:1.8rem}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1rem;flex:1;align-content:start;
+}
+.grid.cols2{grid-template-columns:repeat(2,1fr)}
+
+.card{
+  background:var(--card);border:0.5px solid var(--border);
+  border-radius:8px;padding:1.35rem 1.35rem 1.2rem;
+  position:relative;overflow:hidden;
+  box-shadow: 0 2px 8px rgba(28,27,24,.03);
+  transition:border-color .2s, box-shadow .2s;
+}
+.card:hover{border-color:var(--border2); box-shadow: 0 4px 12px rgba(28,27,24,.06);}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%}
+.card.gold::before{background:var(--gold)}
+.card.purple::before{background:var(--purple)}
+.card.teal::before{background:var(--teal)}
+.card.coral::before{background:var(--coral)}
+.card.blue::before{background:var(--blue)}
+.card.green::before{background:var(--green)}
+
+.clabel{
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:.5rem;
+}
+
+.cname{
+  font-family:'Libre Baskerville',Georgia,serif;font-size:1.1rem;font-weight:700;
+  color:var(--cream);margin-bottom:.25rem;
+}
+
+.ceq{
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  color:var(--gold);margin-bottom:.65rem;opacity:.95;
+}
+
+.cdesc{font-size:.82rem;color:var(--muted);line-height:1.7}
+
+.cex{
+  font-family:'Libre Baskerville',Georgia,serif;font-style:italic;
+  font-size:.77rem;color:var(--dim);margin-top:.65rem;padding-top:.65rem;
+  border-top:0.5px solid var(--border);line-height:1.5;
+}
+
+.bgchar{
+  position:absolute;right:8px;bottom:2px;
+  font-family:'JetBrains Mono',monospace;font-size:3.5rem;font-weight:700;
+  color:var(--surface);line-height:1;pointer-events:none;user-select:none;
+}
+
+/* ── Title slide ── */
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:780px}
+.hero-eq{
+  font-family:'JetBrains Mono',monospace;font-size:5.5rem;font-weight:300;
+  color:var(--gold);line-height:1;margin-bottom:1.4rem;
+  text-shadow:0 0 80px rgba(138,109,40,.08);
+}
+.hero-title{
+  font-family:'Libre Baskerville',Georgia,serif;font-size:2.4rem;font-weight:400;
+  margin-bottom:.6rem;color:var(--cream);
+}
+.hero-sub{
+  font-family:'Libre Baskerville',Georgia,serif;font-style:italic;
+  font-size:1rem;color:var(--muted);margin-bottom:2.8rem;
+  line-height:1.75;max-width:620px;
+}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.ptag{
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:.12em;padding:4px 10px;
+  border:0.5px solid var(--border);border-radius:3px;color:var(--muted);
+  background:var(--card);
+  transition:color .2s,border-color .2s;cursor:default;
+}
+.ptag:hover{color:var(--gold2);border-color:var(--gold2)}
+
+/* ── Nav ── */
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 5.5rem;border-top:0.5px solid var(--border);flex-shrink:0;
+  background:rgba(252,251,247,.95);
+}
+.ncounter{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+
+.ndots{display:flex;gap:8px;align-items:center}
+.dot{
+  width:5px;height:5px;border-radius:50%;background:var(--border2);
+  cursor:pointer;transition:background .25s,transform .25s;
+}
+.dot.on{background:var(--gold);transform:scale(1.5)}
+
+.nbtns{display:flex;gap:8px}
+.nbtn{
+  width:38px;height:38px;border:0.5px solid var(--border2);border-radius:6px;
+  background:transparent;color:var(--muted);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s,color .2s;
+}
+.nbtn:hover:not(:disabled){border-color:var(--gold2);color:var(--gold)}
+.nbtn:disabled{opacity:.25;cursor:default}
+
+/* ── Slide 5: mini sparkline ── */
+.spark-row{display:flex;gap:1rem;margin-top:1.4rem}
+.spark-label{font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:.12em;color:var(--muted);text-align:center;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="pres">
+  <div class="prog"><div class="prog-fill" id="pf"></div></div>
+
+  <div class="slides" id="sw">
+
+    <div class="slide active" id="s0">
+      <div class="hero">
+        <div class="tag">A Mathematical Meditation on the Self</div>
+        <div class="hero-eq">H(x)</div>
+        <div class="hero-title">Human Nature as a Function</div>
+        <div class="hero-sub">Every person is a rule — a mapping from the inputs of existence (genes, love, time, pain, culture) to outputs of character, behaviour, and meaning. All function properties apply universally.</div>
+        <div class="tags">
+          <span class="ptag">Domain &amp; Range</span>
+          <span class="ptag">Injectivity</span>
+          <span class="ptag">Surjectivity</span>
+          <span class="ptag">Bijectivity</span>
+          <span class="ptag">Continuity</span>
+          <span class="ptag">Discontinuity</span>
+          <span class="ptag">Differentiability</span>
+          <span class="ptag">Composition</span>
+          <span class="ptag">Invertibility</span>
+          <span class="ptag">Fixed Points</span>
+          <span class="ptag">Asymptotes</span>
+          <span class="ptag">Periodicity</span>
+          <span class="ptag">Boundedness</span>
+          <span class="ptag">Growth Rate</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" id="s1">
+      <div class="tag">Properties I — Domain &amp; Range</div>
+      <div class="eq">H : 𝕏 → 𝕐</div>
+      <div class="stitle">The Geography of Self</div>
+      <div class="ssub">What a human can receive — and what a human can produce.</div>
+      <div class="divider"></div>
+      <div class="grid">
+        <div class="card gold">
+          <div class="bgchar">𝕏</div>
+          <div class="clabel">Wide Domain</div>
+          <div class="cname">The Adaptable Self</div>
+          <div class="ceq">dom(H) = ℝ — all inputs are valid</div>
+          <div class="cdesc">Resilient, elastic, unbounded. This human functions in every environment: grief, novelty, exile, abundance. No input crashes their system. They do not require specific conditions to operate.</div>
+          <div class="cex">"The exile who reinvents herself in every country she inhabits."</div>
+        </div>
+        <div class="card coral">
+          <div class="bgchar">∂</div>
+          <div class="clabel">Restricted Domain</div>
+          <div class="cname">The Wounded Self</div>
+          <div class="ceq">dom(H) ⊊ ℝ — certain inputs excluded</div>
+          <div class="cdesc">Trauma, rigid conditioning, addiction — the domain narrows. Certain inputs produce undefined or catastrophic outputs. The function fails gracefully, or catastrophically, outside its safe zone.</div>
+          <div class="cex">"The man who cannot tolerate silence — who must always fill the void."</div>
+        </div>
+        <div class="card teal">
+          <div class="bgchar">∞</div>
+          <div class="clabel">Dense Range</div>
+          <div class="cname">The Emotionally Rich Self</div>
+          <div class="ceq">ran(H) dense in ℝⁿ — full spectrum</div>
+          <div class="cdesc">Every shade of feeling is accessible: tenderness, fury, wonder, shame, rapture. Inputs of any kind produce richly differentiated outputs. Nothing maps to numbness.</div>
+          <div class="cex">"The poet who translates every experience into a new shade of language."</div>
+        </div>
+        <div class="card purple">
+          <div class="bgchar">∅</div>
+          <div class="clabel">Sparse Range</div>
+          <div class="cname">The Stoic Self</div>
+          <div class="ceq">|ran(H)| finite — few distinct outputs</div>
+          <div class="cdesc">A narrow palette regardless of the richness of inputs. Emotions are filtered, suppressed, or never named. The output is always near the same small cluster of responses: silence, duty, control.</div>
+          <div class="cex">"The soldier trained to express only mission and silence."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" id="s2">
+      <div class="tag">Properties II — Injectivity · Surjectivity · Bijectivity</div>
+      <div class="eq">f(a) = f(b) ⟹ a = b</div>
+      <div class="stitle">Identity, Universality &amp; Self-Actualization</div>
+      <div class="ssub">How uniquely — and how completely — you are yourself.</div>
+      <div class="divider"></div>
+      <div class="grid">
+        <div class="card gold">
+          <div class="clabel">Injective · One-to-One</div>
+          <div class="cname">The Truly Individual Self</div>
+          <div class="ceq">∀ a≠b : H(a) ≠ H(b)</div>
+          <div class="cdesc">No two distinct inputs produce the same output. Each experience is met with something genuinely new. This person refuses to flatten their reactions into habit or performance. Radical individuality.</div>
+          <div class="cex">"Each grief, each joy, produced something entirely different in her."</div>
+        </div>
+        <div class="card coral">
+          <div class="clabel">Non-Injective · Many-to-One</div>
+          <div class="cname">The Masked Self</div>
+          <div class="ceq">∃ a≠b : H(a) = H(b)</div>
+          <div class="cdesc">Conformity, dissociation, code-switching — different inputs produce identical outputs. The mask is always the same face. Grief and delight both produce the same diplomatic smile. No one can read them.</div>
+          <div class="cex">"He gives the same look to sorrow as to celebration."</div>
+        </div>
+        <div class="card teal">
+          <div class="clabel">Surjective · Onto</div>
+          <div class="cname">The Universal Species</div>
+          <div class="ceq">ran(H) = codomain — nothing is unreachable</div>
+          <div class="cdesc">Collectively, humanity is surjective: every possible emotion, every moral act, every depth of evil and tenderness — all exist in some human, somewhere. No element of the range goes unmapped by the species.</div>
+          <div class="cex">"For every act of cruelty in the codomain, its mirror of grace exists somewhere."</div>
+        </div>
+        <div class="card purple">
+          <div class="clabel">Bijective · Perfect Correspondence</div>
+          <div class="cname">The Actualized Self</div>
+          <div class="ceq">H injective ∧ surjective — fully known</div>
+          <div class="cdesc">Unique in responses AND covering the full range of potential. The Jungian ideal: every output maps back to a known input, every inner state has an outer expression. Self-knowledge is complete.</div>
+          <div class="cex">"She knows exactly why she does what she does. Her inner life is legible to herself."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" id="s3">
+      <div class="tag">Properties III — Continuity · Composition · Invertibility</div>
+      <div class="eq">lim H(x) = H(c)  ·  H∘G  ·  H⁻¹</div>
+      <div class="stitle">Growth, Rupture &amp; the Social Self</div>
+      <div class="ssub">How change happens — and who we become through others.</div>
+      <div class="divider"></div>
+      <div class="grid">
+        <div class="card teal">
+          <div class="clabel">Continuous</div>
+          <div class="cname">The Gradual Self</div>
+          <div class="ceq">lim[x→c] H(x) = H(c) for all c</div>
+          <div class="cdesc">Smooth, predictable growth. Small changes in experience produce small changes in behaviour. No sudden lurches of transformation — only decades of quiet character, compounding like interest.</div>
+          <div class="cex">"Forty years of steady kindness, each day almost imperceptibly better than the last."</div>
+        </div>
+        <div class="card coral">
+          <div class="clabel">Jump Discontinuity</div>
+          <div class="cname">The Shattered Self</div>
+          <div class="ceq">H(c⁻) ≠ H(c⁺) — a break in the self</div>
+          <div class="cdesc">Trauma, war, revelation. The left-limit and the right-limit of the self don't agree at point c. Before and after the rupture, the function tells an entirely different story. The "I" is not continuous across it.</div>
+          <div class="cex">"The soldier who returned. The convert. The survivor who is a stranger to her former self."</div>
+        </div>
+        <div class="card blue">
+          <div class="clabel">Removable Discontinuity</div>
+          <div class="cname">The Forgiving Self</div>
+          <div class="ceq">lim exists but H(c) undefined → redefine</div>
+          <div class="cdesc">A gap that can be filled. Forgiveness is the act of redefining the function at its point of failure. The limit exists — restoration is mathematically possible. The hole in the self can be patched by an act of will.</div>
+          <div class="cex">"She chose to forgive. The function, once broken there, was made continuous again."</div>
+        </div>
+        <div class="card purple">
+          <div class="clabel">Composition · H∘G</div>
+          <div class="cname">The Relational Self</div>
+          <div class="ceq">H∘G ≠ G∘H — order is destiny</div>
+          <div class="cdesc">Who we become depends entirely on who we encounter, and in what order. Meeting a mentor before the trauma is not the same as after. Composition is not commutative. Sequence shapes everything.</div>
+          <div class="cex">"She became who she was because of him. He became who he was because of her. Swap the order — different people entirely."</div>
+        </div>
+        <div class="card gold">
+          <div class="clabel">Invertibility</div>
+          <div class="cname">The Unmaking Self</div>
+          <div class="ceq">∃ H⁻¹ iff H is bijective</div>
+          <div class="cdesc">Can you reverse who you've become? Only bijective selves — those who know themselves completely — have a true inverse. For most humans, H⁻¹ does not exist: becoming cannot be fully undone. We are irreversible functions.</div>
+          <div class="cex">"He spent decades trying to become who he was before the war. The function has no inverse."</div>
+        </div>
+        <div class="card green">
+          <div class="clabel">Differentiability</div>
+          <div class="cname">The Self-Aware Self</div>
+          <div class="ceq">H'(x) = rate of change at x</div>
+          <div class="cdesc">The derivative of human nature is self-awareness — knowing not just where you are, but how fast you are changing and in which direction. H'(x) > 0 means growth; H''(x) tells you if that growth is accelerating or slowing.</div>
+          <div class="cex">"She could feel herself changing — not just that she was different, but at what speed and why."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" id="s4">
+      <div class="tag">Properties IV — Fixed Points · Asymptotes · Periodicity · Boundedness</div>
+      <div class="eq">H(x₀) = x₀  ·  lim H = L  ·  H(x+T) = H(x)</div>
+      <div class="stitle">Limits, Constancy &amp; the Eternal Return</div>
+      <div class="ssub">What we always return to. What we approach but never reach. Who we are, again and again.</div>
+      <div class="divider"></div>
+      <div class="grid">
+        <div class="card gold">
+          <div class="clabel">Fixed Point</div>
+          <div class="cname">The Core Self</div>
+          <div class="ceq">∃ x₀ : H(x₀) = x₀ — unchanging under transformation</div>
+          <div class="cdesc">Values that survive every transformation life applies. No matter the pressure, certain truths about a person remain unchanged: their honesty, curiosity, compassion. By the Brouwer Fixed-Point Theorem, every continuous self has at least one.</div>
+          <div class="cex">"Though fortune and misfortune came in turns, his honesty was the point that never moved."</div>
+        </div>
+        <div class="card teal">
+          <div class="clabel">Horizontal Asymptote</div>
+          <div class="cname">The Ideal Self</div>
+          <div class="ceq">lim[x→∞] H(x) = L — never arrived, always approached</div>
+          <div class="cdesc">The saint approaches goodness asymptotically — ever closer, never arriving. Perfection, enlightenment, absolute love: limits that give a life its direction without ever being fully reached. The asymptote is the goal that cannot be completed.</div>
+          <div class="cex">"She strived toward compassion all her life, and she never stopped drawing closer to it."</div>
+        </div>
+        <div class="card coral">
+          <div class="clabel">Vertical Asymptote</div>
+          <div class="cname">The Breaking Point</div>
+          <div class="ceq">lim[x→c] |H(x)| = ∞ — response without bound</div>
+          <div class="cdesc">Every human has inputs that produce unbounded outputs — taboos, triggers, primal loves, existential threats. At a certain pressure, the function tends to infinity: ecstasy, terror, grief, rage beyond all measure or expression.</div>
+          <div class="cex">"There are things that, if done to her, will produce a response beyond all containing."</div>
+        </div>
+        <div class="card purple">
+          <div class="clabel">Periodic</div>
+          <div class="cname">The Cyclical Self</div>
+          <div class="ceq">H(x + T) = H(x) — the eternal return</div>
+          <div class="cdesc">Habits, depression cycles, seasonal personalities, ritual patterns. Many humans are periodic — returning to the same emotional states, the same struggles, the same epiphanies, with uncanny regularity. The period T is the length of their cycle.</div>
+          <div class="cex">"Every autumn he retreats inward. Every spring he opens. He has done this for forty years."</div>
+        </div>
+        <div class="card blue">
+          <div class="clabel">Bounded</div>
+          <div class="cname">The Finite Self</div>
+          <div class="ceq">∃ M : |H(x)| ≤ M for all x</div>
+          <div class="cdesc">Human capacity has an upper bound. There is a limit to how much joy, grief, memory, or love a single human can hold. Boundedness is not a flaw — it is what gives our finite lives their shape, their urgency, their meaning.</div>
+          <div class="cex">"She could only grieve so much. Then the function saturated, and something like peace arrived."</div>
+        </div>
+        <div class="card green">
+          <div class="clabel">Growth Rate</div>
+          <div class="cname">The Exponential vs. Linear Self</div>
+          <div class="ceq">H(x) ~ eˣ vs H(x) ~ x — compounding matters</div>
+          <div class="cdesc">Some humans grow linearly — steady accumulation of experience. Others grow exponentially — each insight compounds the last, wisdom feeding wisdom. The difference in a lifetime is enormous. Which growth rate governs your learning is the question of character.</div>
+          <div class="cex">"At 20 she was merely curious. By 40 the curiosity had been compounding for two decades."</div>
+        </div>
+      </div>
+    </div>
+
+  </div><div class="nav">
+    <div class="ncounter" id="ct">01 / 05</div>
+    <div class="ndots" id="dt"></div>
+    <div class="nbtns">
+      <button class="nbtn" id="bp" disabled>&#8592;</button>
+      <button class="nbtn" id="bn">&#8594;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const N = 5;
+let cur = 0;
+const slides = Array.from(document.querySelectorAll('.slide'));
+const pf = document.getElementById('pf');
+const ct = document.getElementById('ct');
+const dt = document.getElementById('dt');
+const bp = document.getElementById('bp');
+const bn = document.getElementById('bn');
+
+for (let i = 0; i < N; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.onclick = () => go(i - cur);
+  dt.appendChild(d);
+}
+
+function go(dir) {
+  const next = cur + dir;
+  if (next < 0 || next >= N) return;
+  const prev = cur;
+  cur = next;
+
+  // animate out
+  slides[prev].style.transition = 'opacity .4s ease, transform .4s ease';
+  slides[prev].style.opacity = '0';
+  slides[prev].style.transform = dir > 0 ? 'translateX(-48px)' : 'translateX(48px)';
+  slides[prev].style.pointerEvents = 'none';
+
+  // prepare entry
+  slides[cur].style.transition = 'none';
+  slides[cur].style.opacity = '0';
+  slides[cur].style.transform = dir > 0 ? 'translateX(48px)' : 'translateX(-48px)';
+  slides[cur].classList.add('active');
+  slides[cur].style.pointerEvents = 'all';
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      slides[cur].style.transition = 'opacity .45s ease, transform .45s ease';
+      slides[cur].style.opacity = '1';
+      slides[cur].style.transform = 'translateX(0)';
+    });
+  });
+
+  setTimeout(() => {
+    slides[prev].classList.remove('active');
+    slides[prev].style.cssText = '';
+    slides[cur].style.cssText = '';
+  }, 500);
+
+  sync();
+}
+
+function sync() {
+  pf.style.width = ((cur + 1) / N * 100) + '%';
+  ct.textContent = String(cur + 1).padStart(2,'0') + ' / ' + String(N).padStart(2,'0');
+  dt.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+  bp.disabled = cur === 0;
+  bn.disabled = cur === N - 1;
+}
+
+bp.onclick = () => go(-1);
+bn.onclick = () => go(1);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+});
+
+sync();
+</script>
+</body>
+</html>
